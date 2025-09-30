@@ -1,0 +1,28 @@
+version: "3.9"
+services:
+  backend:
+    build: ./backend
+    container_name: luxs-backend
+    environment:
+      - APP_ENV=docker
+      - JWT_SECRET=supersecret_demo_key
+      - RECOMMENDER_URL=http://recommender:8080
+    ports: ["8000:8000"]
+    volumes: ["./backend/app:/app/app"]
+  frontend:
+    image: node:20-alpine
+    container_name: luxs-frontend
+    working_dir: /app
+    volumes: ["./frontend:/app"]
+    command: sh -c "npm i && npm run dev -- --host"
+    ports: ["5173:5173"]
+    environment:
+      - VITE_API_BASE=http://localhost:8000
+    depends_on: ["backend"]
+  recommender:
+    image: maven:3.9-eclipse-temurin-17
+    container_name: luxs-recommender
+    working_dir: /srv
+    volumes: ["./backend/(optional-java)/recommender:/srv"]
+    command: sh -c "mvn -q spring-boot:run"
+    ports: ["8080:8080"]
